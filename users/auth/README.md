@@ -43,6 +43,16 @@ The extended registration payload also accepts `username`, `first_name` and `las
 storefront requires all three identity fields. The registration OTP confirms the phone. Email is
 verified separately through the authenticated email-change flow.
 
+## Registration without a code (temporary)
+
+While OTP delivery is not available, set `AUTH_REGISTRATION_OTP=false` in the Django env. Then
+`POST /api/v1/users/register/` takes `email`, `phone`, `username`, `first_name`, `last_name`,
+`password` and `password_confirm`, and answers `201` with the signed-in user like `signup/`. The same
+per-phone, per-email and per-IP limits, duplicate checks (`409 account_exists`) and password
+validators apply; `phone_verified_at` stays empty. With the switch on (the default) the route answers
+`403 registration_otp_required` and the storefront falls back to the two-step code flow. Sign-in is
+password-only in both modes.
+
 ## Account security routes
 
 The same fixed boundary exposes the following flows:

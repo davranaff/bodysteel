@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 
 from users.auth.client_ip import client_ip
 from users.auth.composition import (
+    direct_registration_service,
     registration_completion_service,
     registration_start_service,
     password_reset_completion_service,
@@ -17,6 +18,7 @@ from users.auth.local_delivery import local_code
 from users.auth.models import AuthChallenge, PhoneVerificationChallenge
 from users.auth.serializers import (
     CompleteRegistrationSerializer,
+    DirectRegistrationSerializer,
     PasswordResetCompleteSerializer,
     PasswordResetRequestSerializer,
     SignInSerializer,
@@ -70,6 +72,18 @@ class SignUpView(StorefrontAuthView):
             user = registration_completion_service().complete(
                 values['challenge_id'], values['code'], values['password'],
             )
+            return success_response(user, 201, language)
+
+        return self.execute(request, operation)
+
+
+class DirectRegistrationView(StorefrontAuthView):
+    """One-step registration while OTP is switched off (``AUTH_REGISTRATION_OTP``)."""
+
+    def post(self, request):
+        def operation(language):
+            values = self.validated(DirectRegistrationSerializer, request.data)
+            user = direct_registration_service().register(values, client_ip(request))
             return success_response(user, 201, language)
 
         return self.execute(request, operation)

@@ -21,6 +21,7 @@ urlpatterns = [
     path('phone/change/start/', profile_views.PhoneChangeStartView.as_view(), name='phone-change-start'),
     path('contact/verify/', profile_views.ContactVerificationCompleteView.as_view(), name='contact-verify'),
     path('signup/', auth_views.SignUpView.as_view(), name='signup'),
+    path('register/', auth_views.DirectRegistrationView.as_view(), name='register'),
     path('signin/', auth_views.SignInView.as_view(), name='signin'),
     path('sigout/', profile_views.SignOutView.as_view(), name='signout'),
     path('signout/', profile_views.SignOutView.as_view(), name='signout-canonical'),
