@@ -7,6 +7,7 @@ from users.auth.eskiz import EskizSmsGateway
 from users.auth.local_delivery import LocalSmsGateway
 from users.auth.password_reset import PasswordResetService
 from users.auth.contact_verification import ContactVerificationService
+from users.auth.direct_registration import DirectRegistrationService
 from users.auth.registration import RegistrationService
 from users.auth.signin import SignInService
 
@@ -28,6 +29,10 @@ def registration_completion_service():
 
 def registration_telegram_start_service():
     return RegistrationService(None)
+
+
+def direct_registration_service():
+    return DirectRegistrationService()
 
 
 def sign_in_service():

@@ -176,6 +176,11 @@ ESKIZ_PROVIDER_EMAIL = os.getenv("ESKIZ_PROVIDER_EMAIL")
 ESKIZ_PROVIDER_PASSWORD = os.getenv("ESKIZ_PROVIDER_PASSWORD")
 ESKIZ_OTP_TEMPLATE = os.getenv('ESKIZ_OTP_TEMPLATE', '')
 SMS_BACKEND = os.getenv('SMS_BACKEND', 'disabled')
+# Off: shoppers register in one step without a code (users/auth/direct_registration.py) while
+# OTP delivery is unavailable. On by default.
+AUTH_REGISTRATION_OTP = os.getenv('AUTH_REGISTRATION_OTP', 'true').strip().lower() not in {
+    '0', 'false', 'off', 'no',
+}
 
 BODYSTEEL_STOREFRONT_PROXY_TOKEN = os.getenv('BODYSTEEL_STOREFRONT_PROXY_TOKEN', '')
 PHONE_VERIFICATION_HASH_KEY = os.getenv('PHONE_VERIFICATION_HASH_KEY', '')

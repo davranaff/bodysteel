@@ -47,6 +47,25 @@ class CompleteRegistrationSerializer(StrictSerializer):
         return attrs
 
 
+class DirectRegistrationSerializer(StrictSerializer):
+    email = serializers.EmailField(max_length=254, trim_whitespace=False)
+    phone = serializers.CharField(max_length=13, trim_whitespace=False, validators=[validate_phone])
+    username = serializers.CharField(max_length=100, trim_whitespace=False)
+    first_name = serializers.CharField(max_length=150, trim_whitespace=False)
+    last_name = serializers.CharField(max_length=150, trim_whitespace=False)
+    password = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
+    password_confirm = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
+
+    def validate(self, attrs):
+        for field in ('username', 'first_name', 'last_name'):
+            attrs[field] = attrs[field].strip()
+            if not attrs[field]:
+                raise serializers.ValidationError(f'{field} is required')
+        if attrs['password'] != attrs['password_confirm']:
+            raise serializers.ValidationError('Passwords do not match')
+        return attrs
+
+
 class SignInSerializer(StrictSerializer):
     identifier = serializers.CharField(max_length=254, required=False, trim_whitespace=False)
     phone = serializers.CharField(max_length=13, required=False, trim_whitespace=False, validators=[validate_phone])
