@@ -120,3 +120,24 @@ class RegosWebhookEvent(models.Model):
 
     def __str__(self):
         return self.event_id
+
+
+class SavdoqReportSnapshot(models.Model):
+    """The last good answer of one SAVDOQ statistics endpoint and period.
+
+    It is both the 3-minute cache shared by all workers and what the admin page
+    shows, with its time, while SAVDOQ is unavailable. Aggregates only: no
+    shopper data, no tokens.
+    """
+
+    key = models.CharField(max_length=80, unique=True)
+    payload = models.JSONField(default=dict)
+    fetched_at = models.DateTimeField()
+
+    class Meta:
+        default_permissions = ('view',)
+        verbose_name = 'статистика AI-ассистента SAVDOQ'
+        verbose_name_plural = 'статистика AI-ассистента SAVDOQ'
+
+    def __str__(self):
+        return self.key

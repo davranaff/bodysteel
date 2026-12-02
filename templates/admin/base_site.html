@@ -29,6 +29,7 @@
     {% if perms.store.view_product %}<a href="{% url 'admin:store_product_changelist' %}" class="bs-topnav__item">Каталог</a>{% endif %}
     {% if perms.store.view_order %}<a href="{% url 'admin:store_order_changelist' %}" class="bs-topnav__item">Заказы</a>{% endif %}
     {% if perms.users.view_user %}<a href="{% url 'admin:users_user_changelist' %}" class="bs-topnav__item">Клиенты</a>{% endif %}
+    {% if perms.integration.view_savdoqreportsnapshot %}<a href="{% url 'admin:savdoq-stats' %}" class="bs-topnav__item{% if request.resolver_match.url_name == 'savdoq-stats' %} is-active{% endif %}">AI-ассистент</a>{% endif %}
   </nav>
 {% endblock %}
 
