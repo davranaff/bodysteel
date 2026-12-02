@@ -5,6 +5,7 @@ from django.db.models import Count, Q, Sum
 from django.urls import NoReverseMatch, path, reverse
 from django.utils import timezone
 
+from integration.reporting.views import savdoq_stats
 from store.admin_rich_html import rich_html_image_upload
 
 
@@ -89,6 +90,11 @@ class BodySteelAdminSite(admin.AdminSite):
                 'rich-html/upload/',
                 self.admin_view(rich_html_image_upload),
                 name='rich-html-upload',
+            ),
+            path(
+                'savdoq-stats/',
+                self.admin_view(lambda request: savdoq_stats(request, self)),
+                name='savdoq-stats',
             ),
         ]
         return custom_urls + super().get_urls()

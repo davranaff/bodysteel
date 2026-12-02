@@ -219,3 +219,19 @@ or SAVDOQ credentials. Production uses the same pattern: copy
 values from the deployment secret store. The pinned `psycopg[binary]` dependency provides the
 PostgreSQL driver used by that configuration. The pinned `nh3` dependency provides the server-side
 HTML allowlist sanitizer; CKEditor is not a runtime dependency.
+
+## SAVDOQ statistics in the admin («AI-ассистент»)
+
+`/admin/savdoq-stats/` shows the SAVDOQ statistics API (`integration/reporting/`): the sales funnel
+(summary), conversations per day (timeline), handoffs to operators and the catalog connection.
+Superusers see it; other staff need the `integration | статистика AI-ассистента SAVDOQ | Can view` permission.
+
+```dotenv
+SAVDOQ_STATS_TOKEN=svq_rpt_...   # SAVDOQ console → «Каналы → API статистики» → «Создать токен»
+SAVDOQ_STATS_ORIGIN=https://rag.halysontech.uz   # default
+```
+
+- The token is server-only: Django calls SAVDOQ, the browser never sees the token. Tokens without the `svq_rpt_` prefix count as not configured.
+- Periods are whole UTC days (7/30/90), `from` inclusive, `to` exclusive, the same as the SAVDOQ console.
+- Every answer is stored in `SavdoqReportSnapshot`: 3 minutes shared cache for all workers (the token check every 30 minutes), and the last good data shown with its time when SAVDOQ fails.
+- `401`: no further requests until `SAVDOQ_STATS_TOKEN` changes; the page asks to reconnect SAVDOQ. `429`: no requests until `Retry-After` has passed. `503` and network errors: two retries with a pause, then the saved data. `403` and `400` are explained on the page.

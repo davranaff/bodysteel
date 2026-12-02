@@ -1,0 +1,85 @@
+/* Admin page «AI-ассистент» (SAVDOQ statistics). Builds on body-steel-dashboard.css. */
+
+.bs-savdoq-periods { background: var(--bs-surface); border: 1px solid var(--bs-line); border-radius: 11px; display: flex; gap: 3px; padding: 3px; }
+.bs-savdoq-periods__item { border-radius: 8px; color: var(--bs-ink-soft); font-size: 12px; font-weight: 750; padding: 8px 12px; text-decoration: none; white-space: nowrap; }
+.bs-savdoq-periods__item:hover { background: var(--bs-canvas); color: var(--bs-ink); }
+.bs-savdoq-periods__item.is-active { background: var(--bs-ink); color: var(--bs-surface); }
+.bs-savdoq-periods__item:focus-visible { outline: 2px solid var(--bs-success); outline-offset: 2px; }
+
+.bs-savdoq-alert { background: var(--bs-orange); border-radius: 12px; color: #4d2f0b; display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; padding: 14px 16px; }
+.bs-savdoq-alert strong { font-size: 13px; }
+.bs-savdoq-alert span { font-size: 12px; line-height: 1.45; max-width: 760px; }
+.bs-savdoq-alert--unauthorized, .bs-savdoq-alert--forbidden { background: #fee7e5; color: #7a1d1d; }
+.bs-savdoq-alert--not_configured { background: var(--bs-blue); color: #1d3555; }
+
+.bs-savdoq-meta { color: var(--bs-muted); font-size: 11px; margin: 0 0 12px; }
+.bs-savdoq-meta.is-danger { color: var(--bs-danger); }
+
+.bs-savdoq-funnel { display: grid; gap: 10px; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: 18px; }
+.bs-savdoq-card { min-height: 0; padding: 15px; }
+.bs-savdoq-card::after { display: none; }
+.bs-savdoq-card .bs-metric__value { font-size: clamp(20px, 1.9vw, 28px); margin: 14px 0 6px; }
+.bs-savdoq-card--accent { background: var(--bs-lime); border-color: transparent; }
+.bs-savdoq-card--accent .bs-metric__label, .bs-savdoq-card--accent .bs-metric__hint { color: var(--bs-lime-ink); }
+.bs-savdoq-card--accent .bs-metric__value { color: var(--bs-lime-ink); }
+
+.bs-savdoq-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); margin-bottom: 18px; }
+.bs-savdoq-grid--even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.bs-savdoq-legend { align-items: center; color: var(--bs-muted); display: flex; font-size: 11px; gap: 6px; }
+.bs-savdoq-legend i { border-radius: 3px; display: inline-block; height: 9px; margin-left: 6px; width: 9px; }
+.bs-savdoq-legend__talk { background: color-mix(in srgb, var(--bs-success) 30%, var(--bs-surface)); }
+.bs-savdoq-legend__cart { background: var(--bs-success); }
+
+.bs-savdoq-chart { align-items: flex-end; border-bottom: 1px solid var(--bs-line); display: flex; gap: 2px; height: 180px; }
+.bs-savdoq-chart__day { align-items: flex-end; display: flex; flex: 1 1 0; height: 100%; min-width: 0; }
+.bs-savdoq-chart__day:hover .bs-savdoq-chart__bar { background: color-mix(in srgb, var(--bs-success) 48%, var(--bs-surface)); }
+.bs-savdoq-chart__bar { background: color-mix(in srgb, var(--bs-success) 30%, var(--bs-surface)); border-radius: 3px 3px 0 0; display: flex; flex-direction: column; justify-content: flex-end; min-height: 2px; overflow: hidden; width: 100%; }
+.bs-savdoq-chart__cart { background: var(--bs-success); display: block; width: 100%; }
+.bs-savdoq-chart__axis { color: var(--bs-muted); display: flex; font-size: 10px; justify-content: space-between; margin: 6px 0 12px; }
+
+.bs-savdoq-stats { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.bs-savdoq-stats--four { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+.bs-savdoq-stats--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bs-savdoq-stats > div { background: var(--bs-canvas); border-radius: 10px; min-width: 0; padding: 12px; }
+.bs-savdoq-stats dt { color: var(--bs-muted); font-size: 11px; font-weight: 700; }
+.bs-savdoq-stats dd { font-size: 19px; font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -.03em; margin: 6px 0 0; }
+.bs-savdoq-stats small { color: var(--bs-muted); display: block; font-size: 10px; line-height: 1.35; margin-top: 4px; }
+.bs-savdoq-stats .is-danger dd { color: var(--bs-danger); }
+.bs-savdoq-stats .is-warning dd { color: var(--bs-warning); }
+
+.bs-savdoq-table-wrap { overflow-x: auto; }
+.bs-savdoq-table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; width: 100%; }
+.bs-savdoq-table th, .bs-savdoq-table td { border-top: 1px solid var(--bs-line); padding: 10px 8px; text-align: right; white-space: nowrap; }
+.bs-savdoq-table thead th { border-top: 0; color: var(--bs-muted); font-size: 10px; font-weight: 750; padding-top: 0; }
+.bs-savdoq-table th[scope="row"], .bs-savdoq-table thead th:first-child { padding-left: 0; text-align: left; }
+.bs-savdoq-table small { color: var(--bs-muted); display: block; font-size: 10px; margin-top: 2px; }
+.bs-savdoq-table .is-warning { color: var(--bs-warning); font-weight: 800; }
+.bs-savdoq-table .is-danger { color: var(--bs-danger); font-weight: 800; }
+
+.bs-savdoq-shop + .bs-savdoq-shop { border-top: 1px solid var(--bs-line); margin-top: 16px; padding-top: 16px; }
+.bs-savdoq-shop__head { align-items: flex-start; display: flex; gap: 12px; justify-content: space-between; margin-bottom: 12px; }
+.bs-savdoq-shop__head strong, .bs-savdoq-shop__head small { display: block; }
+.bs-savdoq-shop__head strong { font-size: 13px; text-transform: capitalize; }
+.bs-savdoq-shop__head small { color: var(--bs-muted); font-size: 11px; margin-top: 3px; overflow-wrap: anywhere; }
+.bs-savdoq-badge { border-radius: 999px; font-size: 10px; font-weight: 800; padding: 5px 9px; white-space: nowrap; }
+.bs-savdoq-badge--success { background: #e4f2e9; color: #286544; }
+.bs-savdoq-badge--info { background: var(--bs-blue); color: #1d3555; }
+.bs-savdoq-badge--warning { background: #fff0df; color: #825321; }
+.bs-savdoq-badge--muted { background: var(--bs-canvas); color: var(--bs-muted); }
+.bs-savdoq-shop .bs-savdoq-meta { margin: 10px 0 0; }
+
+@media (max-width: 1380px) {
+  .bs-savdoq-funnel { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .bs-savdoq .bs-dashboard__intro { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .bs-savdoq-grid, .bs-savdoq-grid--even { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .bs-savdoq-funnel { gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bs-savdoq-stats--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bs-savdoq-chart { height: 140px; }
+}

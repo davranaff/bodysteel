@@ -1,0 +1,111 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/body-steel-savdoq.css' %}">{% endblock %}
+{% block coltype %}bs-dashboard-content{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">Обзор</a> › AI-ассистент</div>{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content_subtitle %}{% endblock %}
+
+{% block content %}
+<div class="bs-dashboard bs-savdoq">
+  <section class="bs-dashboard__intro">
+    <div>
+      <p class="bs-kicker">SAVDOQ · AI-ассистент магазина</p>
+      <h1>Как ассистент продаёт</h1>
+      <p class="bs-dashboard__lede">Диалоги, рекомендации и заказы с {{ period.start|date:"d.m.Y" }} по {{ period.last_day|date:"d.m.Y" }}. Дни считаются по UTC, как в консоли SAVDOQ.</p>
+    </div>
+    <nav class="bs-savdoq-periods" aria-label="Период">
+      {% for preset in presets %}<a href="?days={{ preset.days }}" class="bs-savdoq-periods__item{% if preset.active %} is-active{% endif %}"{% if preset.active %} aria-current="page"{% endif %}>{{ preset.days }} дней</a>{% endfor %}
+    </nav>
+  </section>
+
+  {% if problem %}
+    <div class="bs-savdoq-alert bs-savdoq-alert--{{ problem.code }}" role="status">
+      <strong>{{ problem.title }}</strong>
+      <span>{{ problem.detail }}{% if problem.retry_after %} Новые данные можно будет получить через {{ problem.retry_after }} с.{% endif %}</span>
+    </div>
+  {% endif %}
+  {% if token_notice %}
+    <div class="bs-savdoq-alert bs-savdoq-alert--rate_limited" role="status">
+      <strong>Токен статистики скоро истечёт</strong>
+      <span>Срок — {{ token_notice.expires }} (осталось {{ token_notice.days }} дн.). Создайте новый в консоли SAVDOQ и замените SAVDOQ_STATS_TOKEN на сервере заранее.</span>
+    </div>
+  {% endif %}
+
+  {% if has_data %}
+    <p class="bs-savdoq-meta">{% if stale %}Последние сохранённые данные — на {{ fetched_at }}.{% else %}Данные на {{ fetched_at }}, обновляются не чаще раза в 3 минуты.{% endif %}</p>
+
+    <section class="bs-savdoq-funnel" aria-label="Воронка продаж ассистента">
+      {% for card in funnel %}
+        <article class="bs-metric bs-savdoq-card{% if card.accent %} bs-savdoq-card--accent{% endif %}">
+          <span class="bs-metric__label">{{ card.label }}</span>
+          <strong class="bs-metric__value">{{ card.value }}</strong>
+          <span class="bs-metric__hint">{{ card.hint }}</span>
+        </article>
+      {% endfor %}
+    </section>
+
+    <div class="bs-savdoq-grid">
+      <section class="bs-panel">
+        <header class="bs-panel__header"><div><p class="bs-kicker">По дням</p><h2>Диалоги и корзины</h2></div><span class="bs-savdoq-legend"><i class="bs-savdoq-legend__talk"></i>диалоги <i class="bs-savdoq-legend__cart"></i>в корзину</span></header>
+        {% if timeline.empty %}
+          <div class="bs-empty bs-empty--compact"><strong>Диалогов за период нет</strong><span>Когда покупатели начнут писать ассистенту, здесь появится график.</span></div>
+        {% else %}
+          <div class="bs-savdoq-chart" role="img" aria-label="Диалоги по дням: всего {{ timeline.total }}, максимум {{ timeline.peak }} в день">
+            {% for day in timeline.days %}
+              <span class="bs-savdoq-chart__day" title="{{ day.date }}: диалогов {{ day.conversations }}, в корзину {{ day.carts }}">
+                <span class="bs-savdoq-chart__bar" style="height: {{ day.height }}%"><span class="bs-savdoq-chart__cart" style="height: {{ day.cart_share }}%"></span></span>
+              </span>
+            {% endfor %}
+          </div>
+          <div class="bs-savdoq-chart__axis">{% for label in timeline.labels %}<span>{{ label }}</span>{% endfor %}</div>
+          <p class="bs-savdoq-meta">Максимум — {{ timeline.peak }} диалогов в день. Наведите на столбец, чтобы увидеть точные числа.</p>
+        {% endif %}
+      </section>
+
+      <section class="bs-panel">
+        <header class="bs-panel__header"><div><p class="bs-kicker">Качество и расходы</p><h2>Работа ассистента</h2></div></header>
+        <dl class="bs-savdoq-stats">
+          {% for item in usage %}<div{% if item.tone %} class="is-{{ item.tone }}"{% endif %}><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd><small>{{ item.hint }}</small></div>{% endfor %}
+        </dl>
+      </section>
+    </div>
+
+    <div class="bs-savdoq-grid bs-savdoq-grid--even">
+      <section class="bs-panel">
+        <header class="bs-panel__header"><div><p class="bs-kicker">Поддержка</p><h2>Передача оператору</h2></div></header>
+        <dl class="bs-savdoq-stats bs-savdoq-stats--four">
+          {% for item in handoffs.cases %}<div{% if item.tone %} class="is-{{ item.tone }}"{% endif %}><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd></div>{% endfor %}
+        </dl>
+        {% if handoffs.channels %}
+          <div class="bs-savdoq-table-wrap"><table class="bs-savdoq-table">
+            <thead><tr><th scope="col">Канал</th><th scope="col">Ответов</th><th scope="col">Доставлено</th><th scope="col">Ждут</th><th scope="col">Ошибки</th><th scope="col">Доставка</th></tr></thead>
+            <tbody>{% for channel in handoffs.channels %}<tr>
+              <th scope="row">{{ channel.name }}</th><td>{{ channel.replies }}</td><td>{{ channel.delivered }} <small>{{ channel.rate }}</small></td>
+              <td{% if channel.pending %} class="is-warning"{% endif %}>{{ channel.pending }}{% if channel.oldest_pending %} <small>с {{ channel.oldest_pending }}</small>{% endif %}</td>
+              <td{% if channel.failed %} class="is-danger"{% endif %}>{{ channel.failed }}</td><td>{{ channel.p50 }}{% if channel.p95 != '—' %} <small>95% — {{ channel.p95 }}</small>{% endif %}</td>
+            </tr>{% endfor %}</tbody>
+          </table></div>
+        {% endif %}
+      </section>
+
+      <section class="bs-panel">
+        <header class="bs-panel__header"><div><p class="bs-kicker">Каталог в SAVDOQ</p><h2>Подключение магазина</h2></div></header>
+        {% for shop in connections %}
+          <div class="bs-savdoq-shop">
+            <div class="bs-savdoq-shop__head"><span><strong>{{ shop.provider }}</strong><small>{{ shop.url }}</small></span><span class="bs-savdoq-badge bs-savdoq-badge--{{ shop.tone }}">{{ shop.status }}</span></div>
+            <dl class="bs-savdoq-stats bs-savdoq-stats--three"><div><dt>Товаров</dt><dd>{{ shop.products_total }}</dd></div><div><dt>На русском</dt><dd>{{ shop.products_ru }}</dd></div><div><dt>На узбекском</dt><dd>{{ shop.products_uz }}</dd></div></dl>
+            {% if shop.sync_at %}<p class="bs-savdoq-meta{% if shop.sync_failed %} is-danger{% endif %}">Последняя синхронизация {{ shop.sync_status }} — {{ shop.sync_at }}</p>{% endif %}
+          </div>
+        {% empty %}
+          <div class="bs-empty bs-empty--compact"><strong>Нет данных о каталоге</strong><span>SAVDOQ пока не вернул подключения магазина.</span></div>
+        {% endfor %}
+      </section>
+    </div>
+  {% elif not problem %}
+    <div class="bs-empty"><strong>Статистики пока нет</strong><span>SAVDOQ не вернул данных за этот период.</span></div>
+  {% endif %}
+</div>
+{% endblock %}

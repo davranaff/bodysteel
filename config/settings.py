@@ -282,6 +282,10 @@ SAVDOQ_API_ORIGIN = os.getenv('SAVDOQ_API_ORIGIN', '')
 SAVDOQ_WIDGET_PUBLIC_KEY = os.getenv('SAVDOQ_WIDGET_PUBLIC_KEY', '')
 SAVDOQ_SHOPPER_SERVICE_TOKEN = os.getenv('SAVDOQ_SHOPPER_SERVICE_TOKEN', '')
 SAVDOQ_SHOPPER_IDENTITY_KEY = os.getenv('SAVDOQ_SHOPPER_IDENTITY_KEY', '')
+# Read-only SAVDOQ statistics for the admin page (integration.reporting).
+# The svq_rpt_ token is server-only: never in the browser, URLs or logs.
+SAVDOQ_STATS_ORIGIN = os.getenv('SAVDOQ_STATS_ORIGIN', 'https://rag.halysontech.uz')
+SAVDOQ_STATS_TOKEN = os.getenv('SAVDOQ_STATS_TOKEN', '')
 
 # REGOS remains the inventory source of truth.  These settings are deliberately
 # server-only: no REGOS credential is ever exposed through the Next.js app.
