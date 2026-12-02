@@ -180,6 +180,13 @@ class AdminPageTests(TestCase):
             self.assertContains(response, text)
         self.assertNotContains(response, TOKEN)
 
+    def test_missing_usage_is_explained_not_shown_as_zeros(self):
+        answers = {**ANSWERS, '/api/v1/reporting/summary': {**SUMMARY, 'usage': {'responses': 0}}}
+        with mock.patch.dict(ANSWERS, answers):
+            response = self.page(self.owner)
+        self.assertContains(response, 'SAVDOQ пока не передаёт эти данные')
+        self.assertNotContains(response, 'Ответов ассистента')
+
     def test_staff_needs_the_view_permission(self):
         self.assertEqual(self.page(self.manager).status_code, 403)
         self.manager.user_permissions.add(Permission.objects.get(codename='view_savdoqreportsnapshot'))

@@ -62,6 +62,12 @@ def usage(summary):
     ]
 
 
+def usage_missing(summary):
+    """SAVDOQ may count conversations before it reports model usage; zeros there would mislead."""
+    s = summary or {}
+    return _int(s.get('conversations')) > 0 and not _int((s.get('usage') or {}).get('responses'))
+
+
 def timeline(payload):
     items = [item for item in (payload or {}).get('items') or [] if isinstance(item, dict)]
     peak = max((_int(item.get('conversationsStarted')) for item in items), default=0)

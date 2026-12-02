@@ -67,9 +67,13 @@
 
       <section class="bs-panel">
         <header class="bs-panel__header"><div><p class="bs-kicker">Качество и расходы</p><h2>Работа ассистента</h2></div></header>
+        {% if usage_missing %}
+          <div class="bs-empty bs-empty--compact"><strong>SAVDOQ пока не передаёт эти данные</strong><span>Ответы, время ответа, токены и расходы появятся здесь, когда SAVDOQ начнёт их считать для этого магазина.</span></div>
+        {% else %}
         <dl class="bs-savdoq-stats">
           {% for item in usage %}<div{% if item.tone %} class="is-{{ item.tone }}"{% endif %}><dt>{{ item.label }}</dt><dd>{{ item.value }}</dd><small>{{ item.hint }}</small></div>{% endfor %}
         </dl>
+        {% endif %}
       </section>
     </div>
 
@@ -96,7 +100,7 @@
         {% for shop in connections %}
           <div class="bs-savdoq-shop">
             <div class="bs-savdoq-shop__head"><span><strong>{{ shop.provider }}</strong><small>{{ shop.url }}</small></span><span class="bs-savdoq-badge bs-savdoq-badge--{{ shop.tone }}">{{ shop.status }}</span></div>
-            <dl class="bs-savdoq-stats bs-savdoq-stats--three"><div><dt>Товаров</dt><dd>{{ shop.products_total }}</dd></div><div><dt>На русском</dt><dd>{{ shop.products_ru }}</dd></div><div><dt>На узбекском</dt><dd>{{ shop.products_uz }}</dd></div></dl>
+            <dl class="bs-savdoq-stats bs-savdoq-stats--three"><div><dt>Товаров на русском</dt><dd>{{ shop.products_ru }}</dd></div><div><dt>Товаров на узбекском</dt><dd>{{ shop.products_uz }}</dd></div><div><dt>Записей в поиске</dt><dd>{{ shop.products_total }}</dd><small>оба языка вместе</small></div></dl>
             {% if shop.sync_at %}<p class="bs-savdoq-meta{% if shop.sync_failed %} is-danger{% endif %}">Последняя синхронизация {{ shop.sync_status }} — {{ shop.sync_at }}</p>{% endif %}
           </div>
         {% empty %}

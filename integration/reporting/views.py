@@ -61,6 +61,7 @@ def savdoq_stats(request, admin_site):
         'fetched_at': timezone.localtime(report.fetched_at).strftime('%d.%m.%Y %H:%M') if report.fetched_at else '',
         'funnel': presentation.funnel(sections.get('summary')),
         'usage': presentation.usage(sections.get('summary')),
+        'usage_missing': presentation.usage_missing(sections.get('summary')),
         'timeline': presentation.timeline(sections.get('timeline')),
         'handoffs': presentation.handoffs(sections.get('handoffs')),
         'connections': presentation.connections(sections.get('connections')),
