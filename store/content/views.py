@@ -13,6 +13,11 @@ from store.serializers.products import ProductSerializer
 from store.serializers.set_of_product import SetOfProductsSerializerWithCount
 
 
+# Home shelves show what the store touched last (admin edits, REGOS stock and
+# price changes), in stock first. The id breaks ties between equal timestamps.
+RECENTLY_UPDATED = ('-updated_at', '-pk')
+
+
 class HomePageAPIView(APIView):
     allowed_methods = ['get']
 
@@ -53,11 +58,12 @@ class HomePageAPIView(APIView):
                 sports_products.with_rating()
                 .with_favorite(request.auth)
                 .filter(discounted_price__gt=0)
-                .order_by_stock()[:10],
+                .order_by_stock(*RECENTLY_UPDATED)[:10],
                 many=True,
             ).data,
             'latest_products': ProductSerializer(
-                sports_products.with_rating().with_favorite(request.auth).order_by_stock()[:10],
+                sports_products.with_rating().with_favorite(request.auth)
+                .order_by_stock(*RECENTLY_UPDATED)[:10],
                 many=True,
             ).data,
             'brands': BrandSerializer(

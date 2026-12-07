@@ -1,4 +1,4 @@
-from django.db.models import Case, IntegerField, When
+from django.db.models import Case, F, IntegerField, When
 from rest_framework import status, viewsets
 from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
@@ -60,8 +60,10 @@ class ProductViewSet(viewsets.ViewSet):
             .with_rating().with_storefront_relations(),
             slug=slug,
         )
+        # Count the view without save(): a view is not a product change, so it
+        # must not move updated_at or send a product.updated webhook.
+        Product.objects.filter(pk=product.pk).update(view_count=F('view_count') + 1)
         product.view_count += 1
-        product.save()
 
         related_products = Product.objects.displayable_on_storefront().filter(
             category__in=product.category.all(),
