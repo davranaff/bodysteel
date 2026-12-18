@@ -33,7 +33,10 @@ def change_password(user, current_password, new_password):
 
 
 def delete_account(user, password, confirmation):
-    if confirmation != 'DELETE' or not check_password(password, user.password):
+    # The signed-in session plus the typed DELETE confirm the deletion. Accounts made through
+    # Telegram have no password; when a client still sends one, it has to be right.
+    wrong_password = bool(password) and not check_password(password, user.password)
+    if confirmation != 'DELETE' or wrong_password:
         raise AuthProblem(400, 'delete_confirmation_failed', 'Account confirmation failed')
     with transaction.atomic():
         locked = type(user).objects.select_for_update().get(pk=user.pk)

@@ -16,6 +16,7 @@ from users.auth.language import require_language
 from users.auth.responses import problem_response, success_response
 from users.auth.local_delivery import local_code
 from users.auth.models import AuthChallenge, PhoneVerificationChallenge
+from users.auth.telegram_only import require_password_accounts_open, require_password_signin_allowed
 from users.auth.serializers import (
     CompleteRegistrationSerializer,
     DirectRegistrationSerializer,
@@ -30,12 +31,16 @@ class StorefrontAuthView(APIView):
     authentication_classes = []
     permission_classes = []
     http_method_names = ['post']
+    # Password registration and reset close when AUTH_TELEGRAM_ONLY is on.
+    password_flow = False
 
     def execute(self, request, operation):
         language = None
         try:
             require_storefront_proxy(request)
             language = require_language(request)
+            if self.password_flow:
+                require_password_accounts_open()
             return operation(language)
         except AuthProblem as problem:
             return problem_response(problem, language)
@@ -49,6 +54,8 @@ class StorefrontAuthView(APIView):
 
 
 class PhoneVerificationView(StorefrontAuthView):
+    password_flow = True
+
     def post(self, request):
         def operation(language):
             values = self.validated(StartRegistrationSerializer, request.data)
@@ -66,6 +73,8 @@ class PhoneVerificationView(StorefrontAuthView):
 
 
 class SignUpView(StorefrontAuthView):
+    password_flow = True
+
     def post(self, request):
         def operation(language):
             values = self.validated(CompleteRegistrationSerializer, request.data)
@@ -80,6 +89,8 @@ class SignUpView(StorefrontAuthView):
 class DirectRegistrationView(StorefrontAuthView):
     """One-step registration while OTP is switched off (``AUTH_REGISTRATION_OTP``)."""
 
+    password_flow = True
+
     def post(self, request):
         def operation(language):
             values = self.validated(DirectRegistrationSerializer, request.data)
@@ -93,6 +104,7 @@ class SignInView(StorefrontAuthView):
     def post(self, request):
         def operation(language):
             values = self.validated(SignInSerializer, request.data)
+            require_password_signin_allowed(values['identifier'])
             user = sign_in_service().sign_in(
                 values['identifier'], values['password'], client_ip(request),
             )
@@ -102,6 +114,8 @@ class SignInView(StorefrontAuthView):
 
 
 class PasswordResetRequestView(StorefrontAuthView):
+    password_flow = True
+
     def post(self, request):
         def operation(language):
             values = self.validated(PasswordResetRequestSerializer, request.data)
@@ -117,6 +131,8 @@ class PasswordResetRequestView(StorefrontAuthView):
 
 
 class PasswordResetCompleteView(StorefrontAuthView):
+    password_flow = True
+
     def post(self, request):
         def operation(language):
             values = self.validated(PasswordResetCompleteSerializer, request.data)

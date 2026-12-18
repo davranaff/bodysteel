@@ -31,6 +31,9 @@ CONTACT_CHANGE_TARGET = RateLimitPolicy('contact_change_target', 5, 900)
 CUSTOMER_TELEGRAM_USER = RateLimitPolicy('customer_telegram_user', 60, 60)
 CUSTOMER_TELEGRAM_UPDATE = RateLimitPolicy('customer_telegram_update', 1, 86_400)
 CUSTOMER_TELEGRAM_LINK = RateLimitPolicy('customer_telegram_link', 10, 300)
+TELEGRAM_LOGIN_IP = RateLimitPolicy('telegram_login_ip', 20, 600)
+# A client polls every ~2 s for at most the 5-minute life of one request.
+TELEGRAM_LOGIN_POLL = RateLimitPolicy('telegram_login_poll', 400, 600)
 
 
 def consume(policy, subject, now=None):

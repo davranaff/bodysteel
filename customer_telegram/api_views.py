@@ -19,12 +19,14 @@ from users.auth.http_boundary import require_storefront_proxy
 from users.auth.language import require_language
 from users.auth.responses import problem_response, success_response
 from users.auth.serializers import PasswordResetRequestSerializer, StartRegistrationSerializer
+from users.auth.telegram_only import require_password_accounts_open
 
 
 class TelegramStorefrontView(APIView):
     authentication_classes = []
     permission_classes = []
     http_method_names = ['post']
+    password_flow = False
 
     def execute(self, request, operation):
         language = None
@@ -32,6 +34,8 @@ class TelegramStorefrontView(APIView):
             require_configuration()
             require_storefront_proxy(request)
             language = require_language(request)
+            if self.password_flow:
+                require_password_accounts_open()
             return operation(language)
         except AuthProblem as problem:
             return problem_response(problem, language)
@@ -50,6 +54,8 @@ class TelegramStorefrontView(APIView):
 
 
 class TelegramRegistrationStartView(TelegramStorefrontView):
+    password_flow = True
+
     def post(self, request):
         def operation(language):
             values = self.validated(StartRegistrationSerializer, request.data)
@@ -60,6 +66,8 @@ class TelegramRegistrationStartView(TelegramStorefrontView):
 
 
 class TelegramPasswordResetStartView(TelegramStorefrontView):
+    password_flow = True
+
     def post(self, request):
         def operation(language):
             values = self.validated(PasswordResetRequestSerializer, request.data)

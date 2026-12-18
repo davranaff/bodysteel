@@ -129,7 +129,8 @@ class ChangePasswordSerializer(StrictSerializer):
 
 
 class DeleteAccountSerializer(StrictSerializer):
-    password = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
+    # Optional: empty from clients that sign in through Telegram.
+    password = serializers.CharField(max_length=128, allow_blank=True, trim_whitespace=False)
     confirmation = serializers.RegexField(r'^DELETE$', trim_whitespace=False)
 
 

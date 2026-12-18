@@ -9,10 +9,12 @@ from customer_telegram.keyboards import (
     contact_keyboard, language_keyboard, main_menu, notification_keyboard, remove_keyboard, unlink_keyboard,
 )
 from customer_telegram.links import get_or_create_chat, open_link, unlink_chat
+from customer_telegram.login_bot import CALLBACK as LOGIN_CALLBACK
+from customer_telegram.login_bot import handle_login_callback, handle_login_contact, handle_login_start, is_login_start
 from customer_telegram.models import CustomerTelegramChat, CustomerTelegramLink
 from customer_telegram.orders import order_detail, orders_page
 from customer_telegram.otp import deliver_linked_reset, process_contact
-from customer_telegram.security import valid_telegram_id
+from customer_telegram.security import private_identity
 from customer_telegram.shop.messenger import WidgetMessenger
 from customer_telegram.shop.queries import handle_widget_query
 from customer_telegram.shop.routing import open_catalog, search_message, shop_message
@@ -21,7 +23,9 @@ from telegram_widgets.rollout import widgets_enabled
 
 
 COMMAND = re.compile(r'^/([a-z]+)(?:@[A-Za-z0-9_]+)?(?:\s+(.+))?$')
-CALLBACK = re.compile(r'^(lang:(?:ru|uz)|notify:(?:on|off)|unlink:(?:yes|no)|orders:\d{1,5}|order:\d{1,12})$')
+CALLBACK = re.compile(
+    r'^(lang:(?:ru|uz)|notify:(?:on|off)|unlink:(?:yes|no)|orders:\d{1,5}|order:\d{1,12}|' + LOGIN_CALLBACK + r')$',
+)
 
 
 def handle_update(update, api=None):
@@ -38,7 +42,7 @@ def handle_update(update, api=None):
 
 
 def _handle_message(payload, api):
-    identity = _private_identity(payload)
+    identity = private_identity(payload)
     if identity is None:
         return 'ignored'
     sender_id, chat_id = identity
@@ -57,20 +61,11 @@ def _handle_message(payload, api):
         return _contact(chat, payload['contact'], api)
     if command_match:
         return _command(chat, command_match.group(1), api)
-    menu_keys = {key: message(language, key) for key in (
-        'menu_orders', 'menu_notifications', 'menu_language', 'menu_help', 'menu_unlink',
-    )}
-    if text == menu_keys['menu_orders']:
-        return _send_orders(chat, 0, api)
-    if text == menu_keys['menu_notifications']:
-        return _notifications(chat, api)
-    if text == menu_keys['menu_language']:
-        api.send_message(chat.chat_id, message(language, 'choose_language'), language_keyboard())
-        return 'language'
-    if text == menu_keys['menu_help']:
-        return _command(chat, 'help', api)
-    if text == menu_keys['menu_unlink']:
-        return _command(chat, 'unlink', api)
+    menu = {'menu_orders': 'orders', 'menu_notifications': 'notifications', 'menu_language': 'language',
+            'menu_help': 'help', 'menu_unlink': 'unlink'}
+    command = next((name for key, name in menu.items() if text == message(language, key)), None)
+    if command:
+        return _command(chat, command, api)
     searched = search_message(chat, text, api) if text else None
     if searched:
         return searched
@@ -79,6 +74,8 @@ def _handle_message(payload, api):
 
 
 def _start(sender_id, chat_id, start_parameter, payload, api):
+    if is_login_start(start_parameter and start_parameter.strip()):
+        return handle_login_start(sender_id, chat_id, start_parameter.strip(), api)
     if start_parameter:
         started = open_link(start_parameter.strip(), sender_id, chat_id)
         if not started.link:
@@ -103,6 +100,9 @@ def _start(sender_id, chat_id, start_parameter, payload, api):
 
 
 def _contact(chat, contact, api):
+    login_outcome = handle_login_contact(chat, contact, api)
+    if login_outcome:
+        return login_outcome
     link = CustomerTelegramLink.objects.filter(
         chat=chat, state=CustomerTelegramLink.AWAITING_CONTACT,
     ).order_by('-created_at').first()
@@ -156,7 +156,7 @@ def _handle_callback(payload, api):
     message_payload = payload.get('message')
     sender = payload.get('from')
     sender_id = sender.get('id') if isinstance(sender, dict) else None
-    identity = _private_identity({
+    identity = private_identity({
         'from': payload.get('from'),
         'chat': message_payload.get('chat') if isinstance(message_payload, dict) else None,
     })
@@ -188,6 +188,8 @@ def _dispatch_callback(chat, data, api):
         api.send_message(chat.chat_id, _welcome(chat.language, chat.chat_id), main_menu(chat.language, chat.chat_id))
         open_catalog(chat, api)
         return 'language'
+    if data.startswith('login:'):
+        return handle_login_callback(chat, data, api)
     if data.startswith('notify:'):
         enabled = data.endswith('on')
         _set_notifications(chat, enabled, 'bot_callback')
@@ -240,15 +242,3 @@ def _send_orders(chat, page, api):
     api.send_message(chat.chat_id, value.text, value.reply_markup)
     return 'orders'
 
-
-def _private_identity(payload):
-    if not isinstance(payload, dict):
-        return None
-    sender = payload.get('from')
-    chat = payload.get('chat')
-    if not isinstance(sender, dict) or not isinstance(chat, dict) or chat.get('type') != 'private':
-        return None
-    sender_id, chat_id = sender.get('id'), chat.get('id')
-    if sender.get('is_bot') is True or not valid_telegram_id(sender_id) or not valid_telegram_id(chat_id):
-        return None
-    return sender_id, chat_id

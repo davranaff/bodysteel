@@ -142,7 +142,7 @@ class ReviewAPIView(APIView):
             "id": data.id,
             "rating": data.rating,
             "username": data.user.username,
-            "email": data.user.email,
+            "email": data.user.email or "",
             "first_name": data.user.first_name,
             "last_name": data.user.last_name,
             "phone": data.user.phone,
@@ -159,7 +159,7 @@ class ReviewAPIView(APIView):
             "user": {
                 "id": data.user.id,
                 "username": data.user.username,
-                "email": data.user.email,
+                "email": data.user.email or "",
                 "first_name": data.user.first_name,
                 "last_name": data.user.last_name,
                 "phone": data.user.phone,

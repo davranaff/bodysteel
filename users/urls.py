@@ -5,6 +5,7 @@ from users.orders import views as order_views
 from users.profile import views as profile_views
 from users.savdoq import views as savdoq_views
 from customer_telegram import api_views as customer_telegram_views
+from customer_telegram import login_views as customer_telegram_login
 from notifications.views.device import PushDeviceView
 from moderation.views import ContentReportView
 
@@ -43,6 +44,8 @@ urlpatterns = [
         customer_telegram_views.TelegramPasswordResetStartView.as_view(),
         name='telegram-password-forgot',
     ),
+    path('telegram/login/start/', customer_telegram_login.TelegramLoginStartView.as_view(), name='telegram-login-start'),
+    path('telegram/login/poll/', customer_telegram_login.TelegramLoginPollView.as_view(), name='telegram-login-poll'),
     path(
         'telegram/account/', customer_telegram_views.TelegramAccountView.as_view(),
         name='telegram-account',

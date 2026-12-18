@@ -117,7 +117,7 @@ class ContactVerificationService:
     @staticmethod
     def _already_used(user, channel, identifier):
         return (
-            channel == AuthChallenge.Channel.EMAIL and user.email.lower() == identifier
+            channel == AuthChallenge.Channel.EMAIL and (user.email or '').lower() == identifier
         ) or (
             channel == AuthChallenge.Channel.SMS and user.phone == identifier
         )
