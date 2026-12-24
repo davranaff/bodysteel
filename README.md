@@ -44,7 +44,7 @@ Checkout map location, quote discounts and the geocoder are documented in
 DEBUG=1 ./venv/bin/python manage.py makemigrations --check --dry-run
 DEBUG=1 ./venv/bin/python manage.py check
 DEBUG=1 ./venv/bin/python manage.py test
-./venv/bin/pip-audit -r requirements.txt
+./venv/bin/pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 ```
 
 Concurrency-sensitive checkout and auth tests must also run against PostgreSQL through

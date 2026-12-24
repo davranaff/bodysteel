@@ -26,4 +26,7 @@ jobs:
       - name: Test Gunicorn release configuration
         run: python -m unittest conf.test_gunicorn_config
       - name: Audit dependencies
-        run: python -m pip_audit -r requirements.txt
+        # CVE-2026-137940 (Pillow ImageMath divide by -1) has no fixed release
+        # yet and the project never calls ImageMath. Drop the exception when
+        # Pillow ships a fix.
+        run: python -m pip_audit -r requirements.txt --ignore-vuln CVE-2026-137940
