@@ -11,6 +11,7 @@ PREFIXES = {
     'registration_otp': 'r',
     'password_reset_otp': 'p',
     'account_link': 'a',
+    'login': 'l',
 }
 MAXIMUM_BIGINT = (1 << 63) - 1
 
@@ -42,3 +43,16 @@ def build_deep_link(start_parameter):
     configuration = require_configuration()
     query = urlencode({'start': start_parameter})
     return 'https://t.me/{}?{}'.format(configuration.username, query)
+
+
+def private_identity(payload):
+    if not isinstance(payload, dict):
+        return None
+    sender = payload.get('from')
+    chat = payload.get('chat')
+    if not isinstance(sender, dict) or not isinstance(chat, dict) or chat.get('type') != 'private':
+        return None
+    sender_id, chat_id = sender.get('id'), chat.get('id')
+    if sender.get('is_bot') is True or not valid_telegram_id(sender_id) or not valid_telegram_id(chat_id):
+        return None
+    return sender_id, chat_id

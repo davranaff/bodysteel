@@ -8,7 +8,8 @@ from users.validators import phone
 class User(AbstractUser):
 
     username = models.CharField(max_length=100, unique=True, verbose_name='Имя пользователя')
-    email = models.EmailField(unique=True, verbose_name='Электронная почта')
+    # Optional: accounts made by signing in through Telegram have a phone, not an email.
+    email = models.EmailField(unique=True, null=True, blank=True, verbose_name='Электронная почта')
     phone = models.CharField(
         max_length=13,
         verbose_name='Номер телефона',

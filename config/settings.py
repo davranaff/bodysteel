@@ -181,6 +181,13 @@ SMS_BACKEND = os.getenv('SMS_BACKEND', 'disabled')
 AUTH_REGISTRATION_OTP = os.getenv('AUTH_REGISTRATION_OTP', 'true').strip().lower() not in {
     '0', 'false', 'off', 'no',
 }
+# On: shoppers register and sign in only through the customer Telegram bot (customer_telegram/login.py);
+# password routes answer 403 telegram_login_required, except sign-in for the allowlisted
+# identifiers (the store reviewers' demo account: comma-separated emails or +998 phones).
+AUTH_TELEGRAM_ONLY = os.getenv('AUTH_TELEGRAM_ONLY', '').strip().lower() in {'1', 'true', 'on', 'yes'}
+AUTH_PASSWORD_SIGNIN_ALLOWLIST = tuple(
+    value.strip().lower() for value in os.getenv('AUTH_PASSWORD_SIGNIN_ALLOWLIST', '').split(',') if value.strip()
+)
 
 BODYSTEEL_STOREFRONT_PROXY_TOKEN = os.getenv('BODYSTEEL_STOREFRONT_PROXY_TOKEN', '')
 PHONE_VERIFICATION_HASH_KEY = os.getenv('PHONE_VERIFICATION_HASH_KEY', '')

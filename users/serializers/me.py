@@ -5,8 +5,12 @@ from users.models import User
 
 class UserSerializer(serializers.ModelSerializer):
     username = serializers.CharField(required=False, max_length=100)
-    email = serializers.EmailField(read_only=True)
+    # Accounts made through Telegram have no email; clients keep getting a string.
+    email = serializers.SerializerMethodField()
     phone = serializers.CharField(read_only=True)
+
+    def get_email(self, user):
+        return user.email or ''
 
     def update(self, instance, validated_data):
         instance.first_name = validated_data.get("first_name", instance.first_name)

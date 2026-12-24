@@ -141,6 +141,14 @@ units in `conf/systemd/` after adapting only their deployment paths. Set
 `CUSTOMER_TELEGRAM_CAMPAIGNS_ENABLED=0` to stop queue building/delivery. Do not send a production
 mass campaign without separate approval.
 
+## Sign-in to the site and the app
+
+`/start l_…` belongs to a sign-in request (`login.py`, `login_bot.py`, texts in `login_texts.py`;
+contract in `users/auth/README.md`). A chat linked to an account gets the confirmation at once;
+otherwise the bot asks for the contact, finds or creates the account by phone and links the chat.
+A new account is told that an old one with another phone can be moved through support
+(`<store origin>/support`). Sign-in steps are always plain messages, never widget cards.
+
 ## Unlink and retention
 
 Customers can use the account page, the bot menu, or `/unlink`. Unlink removes the User relation,

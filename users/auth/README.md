@@ -53,6 +53,35 @@ validators apply; `phone_verified_at` stays empty. With the switch on (the defau
 `403 registration_otp_required` and the storefront falls back to the two-step code flow. Sign-in is
 password-only in both modes.
 
+## Sign-in through Telegram (no password)
+
+Shoppers register and sign in through the customer bot (`customer_telegram/login.py`):
+
+```text
+POST /api/v1/users/telegram/login/start/  {"client": "web"|"app"}
+  201 {request_id, poll_token, telegram_url, expires_in}
+POST /api/v1/users/telegram/login/poll/   {request_id, poll_token}
+  200 {status: "pending"}                       — not confirmed in Telegram yet
+  200 {status: "approved", created, id, username, email, phone, first_name, last_name, token}
+  410 login_cancelled | login_expired          — declined, expired, locked or already used
+  404 login_not_found                          — unknown request or wrong poll token
+```
+
+- The shopper opens `telegram_url`, shares their own contact once (Telegram vouches for the
+  phone), and presses «Войти». The account with that phone is used; if there is none, one is
+  created on it with no email and an unusable password. A chat already linked to an account only
+  asks to confirm.
+- Only HMAC digests of the start parameter and the poll token are stored. A request lives
+  `CUSTOMER_TELEGRAM_LINK_TTL_SECONDS` and is single-use: the first poll after approval consumes it.
+- Limits: 20 starts per IP per 10 minutes, 400 polls per request per 10 minutes, 3 contact attempts.
+- `email` is optional in the database; API answers keep returning a string (`""` when empty).
+- Deleting an account needs the typed `DELETE`; a password is checked only when one is sent.
+
+`AUTH_TELEGRAM_ONLY=true` turns password registration, password reset and their Telegram-code
+variants into `403 telegram_login_required`, and keeps password sign-in only for
+`AUTH_PASSWORD_SIGNIN_ALLOWLIST` (comma-separated emails or `+998` phones: the store reviewers'
+demo account). Keep it off until the app version with Telegram sign-in is in the stores.
+
 ## Account security routes
 
 The same fixed boundary exposes the following flows:

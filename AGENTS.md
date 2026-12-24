@@ -25,7 +25,9 @@ These rules apply to the Django store backend.
 - Public registration/sign-in routes are server-to-server boundaries. Require the independent
   storefront proxy token plus `Accept-Language`; never allow a direct browser call to bypass the
   Next.js exact-Origin adapter.
-- Registration creates `User` only after a durable, expiring, single-use OTP challenge succeeds.
+- Registration creates `User` only after a durable, expiring, single-use challenge succeeds: an OTP
+  challenge, or a Telegram sign-in request whose phone Telegram vouched for (a shared own contact)
+  and that the shopper confirmed in the bot.
   Store only keyed OTP/rate-limit digests, enforce attempt/cooldown limits transactionally and never
   log codes, raw IPs, passwords, provider tokens or auth request bodies.
 - Store-authored HTML must use `SanitizedHtmlField` and the versioned allowlist policy. Do not add
